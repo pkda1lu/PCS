@@ -1,0 +1,45 @@
+<Window x:Class="LibraryManagement.Views.BookWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Книга" Height="350" Width="400" Loaded="Window_Loaded">
+    <Grid Margin="15">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="120"/>
+            <ColumnDefinition Width="*"/>
+        </Grid.ColumnDefinitions>
+
+        <TextBlock Text="Название:" Grid.Row="0" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,10"/>
+        <TextBox x:Name="TxtTitle" Grid.Row="0" Grid.Column="1" Margin="0,0,0,10"/>
+
+        <TextBlock Text="Автор:" Grid.Row="1" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,10"/>
+        <ComboBox x:Name="CmbAuthor" Grid.Row="1" Grid.Column="1" Margin="0,0,0,10" DisplayMemberPath="FullName" SelectedValuePath="Id"/>
+
+        <TextBlock Text="Жанр:" Grid.Row="2" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,10"/>
+        <ComboBox x:Name="CmbGenre" Grid.Row="2" Grid.Column="1" Margin="0,0,0,10" DisplayMemberPath="Name" SelectedValuePath="Id"/>
+
+        <TextBlock Text="Год выпуска:" Grid.Row="3" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,10"/>
+        <TextBox x:Name="TxtPublishYear" Grid.Row="3" Grid.Column="1" Margin="0,0,0,10"/>
+
+        <TextBlock Text="ISBN:" Grid.Row="4" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,10"/>
+        <TextBox x:Name="TxtISBN" Grid.Row="4" Grid.Column="1" Margin="0,0,0,10"/>
+
+        <TextBlock Text="Количество (шт):" Grid.Row="5" Grid.Column="0" VerticalAlignment="Center" Margin="0,0,0,10"/>
+        <TextBox x:Name="TxtQuantity" Grid.Row="5" Grid.Column="1" Margin="0,0,0,10"/>
+
+        <StackPanel Grid.Row="6" Grid.Column="1" Orientation="Horizontal" HorizontalAlignment="Right" Margin="0,10,0,0">
+            <Button Content="Сохранить" Width="100" Margin="0,0,10,0" Click="SaveButton_Click"/>
+            <Button Content="Отмена" Width="100" Click="CancelButton_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>

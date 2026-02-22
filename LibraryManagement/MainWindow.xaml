@@ -1,0 +1,47 @@
+﻿<Window x:Class="LibraryManagement.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Управление библиотекой" Height="600" Width="1000" Loaded="Window_Loaded">
+    <Grid Margin="10">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="0" Margin="0,0,0,10">
+            <Button Content="Управление авторами" Width="150" Margin="0,0,10,0" Click="ManageAuthors_Click"/>
+            <Button Content="Управление жанрами" Width="150" Click="ManageGenres_Click"/>
+        </StackPanel>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="1" Margin="0,0,0,10">
+            <TextBlock Text="Название/ISBN:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <TextBox x:Name="TxtSearch" Width="150" Margin="0,0,15,0" TextChanged="FilterBooks"/>
+
+            <TextBlock Text="Автор:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <ComboBox x:Name="CmbAuthorFilter" Width="150" Margin="0,0,15,0" DisplayMemberPath="FullName" SelectionChanged="FilterBooks"/>
+
+            <TextBlock Text="Жанр:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+            <ComboBox x:Name="CmbGenreFilter" Width="150" Margin="0,0,15,0" DisplayMemberPath="Name" SelectionChanged="FilterBooks"/>
+            
+            <Button Content="Сбросить фильтры" Width="120" Click="ResetFilters_Click"/>
+        </StackPanel>
+
+        <DataGrid x:Name="DgBooks" Grid.Row="2" AutoGenerateColumns="False" IsReadOnly="True">
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="Название" Binding="{Binding Title}" Width="*"/>
+                <DataGridTextColumn Header="Автор" Binding="{Binding Author.FullName}" Width="*"/>
+                <DataGridTextColumn Header="Жанр" Binding="{Binding Genre.Name}" Width="150"/>
+                <DataGridTextColumn Header="Год выпуска" Binding="{Binding PublishYear}" Width="100"/>
+                <DataGridTextColumn Header="В наличии" Binding="{Binding QuantityInStock}" Width="100"/>
+            </DataGrid.Columns>
+        </DataGrid>
+
+        <StackPanel Orientation="Horizontal" Grid.Row="3" Margin="0,10,0,0" HorizontalAlignment="Right">
+            <Button Content="Добавить книгу" Width="120" Margin="0,0,10,0" Click="AddBook_Click"/>
+            <Button Content="Редактировать" Width="120" Margin="0,0,10,0" Click="EditBook_Click"/>
+            <Button Content="Удалить" Width="120" Click="DeleteBook_Click"/>
+        </StackPanel>
+    </Grid>
+</Window>
