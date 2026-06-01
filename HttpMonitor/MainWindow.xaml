@@ -1,0 +1,134 @@
+<Window x:Class="HttpMonitor.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Мониторинг HTTP-запросов" Height="720" Width="1040"
+        WindowStartupLocation="CenterScreen">
+    <TabControl Margin="8">
+
+        <!-- ============ СЕРВЕР ============ -->
+        <TabItem Header="Сервер">
+            <DockPanel Margin="8">
+                <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,8">
+                    <TextBlock Text="Порт:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBox x:Name="PortBox" Text="8080" Width="80"
+                             VerticalContentAlignment="Center"/>
+                    <Button x:Name="StartServerButton" Content="Запустить сервер"
+                            Margin="10,0,0,0" Padding="12,4" Click="StartServerButton_Click"/>
+                    <TextBlock x:Name="ServerStatus" Text="Сервер остановлен"
+                               VerticalAlignment="Center" Margin="15,0,0,0" FontWeight="Bold"
+                               Foreground="#B00020"/>
+                </StackPanel>
+
+                <TextBlock DockPanel.Dock="Top" Margin="0,0,0,4"
+                           Text="Журнал входящих запросов (метод, URL, заголовки, тело):"/>
+                <TextBox x:Name="ServerLogBox" IsReadOnly="True" TextWrapping="NoWrap"
+                         VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Auto"
+                         FontFamily="Consolas" Background="#1E1E1E" Foreground="#DCDCDC"/>
+            </DockPanel>
+        </TabItem>
+
+        <!-- ============ КЛИЕНТ ============ -->
+        <TabItem Header="Клиент">
+            <DockPanel Margin="8">
+                <Grid DockPanel.Dock="Top" Margin="0,0,0,6">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+                    <TextBlock Grid.Column="0" Text="URL:" VerticalAlignment="Center" Margin="0,0,5,0"/>
+                    <TextBox Grid.Column="1" x:Name="ClientUrlBox" VerticalContentAlignment="Center"
+                             Text="https://jsonplaceholder.typicode.com/posts/1"/>
+                    <ComboBox Grid.Column="2" x:Name="MethodBox" Width="80" Margin="6,0,0,0"
+                              SelectedIndex="0">
+                        <ComboBoxItem>GET</ComboBoxItem>
+                        <ComboBoxItem>POST</ComboBoxItem>
+                    </ComboBox>
+                    <Button Grid.Column="3" Content="Отправить запрос" Margin="6,0,0,0"
+                            Padding="12,4" Click="SendRequestButton_Click"/>
+                </Grid>
+
+                <TextBlock DockPanel.Dock="Top" Text="Тело запроса (JSON, для POST):" Margin="0,4,0,2"/>
+                <TextBox DockPanel.Dock="Top" x:Name="ClientBodyBox" Height="90"
+                         TextWrapping="Wrap" AcceptsReturn="True" FontFamily="Consolas"
+                         VerticalScrollBarVisibility="Auto"
+                         Text="{}{ &quot;message&quot;: &quot;Привет, сервер!&quot; }"/>
+
+                <TextBlock DockPanel.Dock="Top" Text="Ответ:" Margin="0,8,0,2"/>
+                <TextBox x:Name="ClientResponseBox" IsReadOnly="True" TextWrapping="Wrap"
+                         VerticalScrollBarVisibility="Auto" FontFamily="Consolas"
+                         Background="#1E1E1E" Foreground="#DCDCDC"/>
+            </DockPanel>
+        </TabItem>
+
+        <!-- ============ МОНИТОРИНГ ============ -->
+        <TabItem Header="Мониторинг и аналитика">
+            <Grid Margin="8">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="*"/>
+                </Grid.RowDefinitions>
+
+                <!-- Статистика -->
+                <Border Grid.Row="0" BorderBrush="#CCC" BorderThickness="1" Padding="8"
+                        Margin="0,0,0,8" Background="#F7F7F7">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Text="Статистика: " FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock x:Name="StatsBox" VerticalAlignment="Center"
+                                   Text="GET: 0 | POST: 0 | Всего: 0 | Среднее время: 0 мс"/>
+                        <Button Content="Сохранить логи в файл" Margin="20,0,0,0" Padding="8,2"
+                                Click="SaveLogsButton_Click"/>
+                    </StackPanel>
+                </Border>
+
+                <!-- Фильтры + график -->
+                <Grid Grid.Row="1" Margin="0,0,0,8">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                    </Grid.ColumnDefinitions>
+
+                    <StackPanel Grid.Column="0" Orientation="Horizontal" VerticalAlignment="Center">
+                        <TextBlock Text="Тип:" VerticalAlignment="Center" Margin="0,0,4,0"/>
+                        <ComboBox x:Name="FilterMethodBox" Width="90" SelectedIndex="0"
+                                  SelectionChanged="Filter_Changed">
+                            <ComboBoxItem>Все</ComboBoxItem>
+                            <ComboBoxItem>GET</ComboBoxItem>
+                            <ComboBoxItem>POST</ComboBoxItem>
+                        </ComboBox>
+                        <TextBlock Text="Статус:" VerticalAlignment="Center" Margin="10,0,4,0"/>
+                        <TextBox x:Name="FilterStatusBox" Width="70"
+                                 VerticalContentAlignment="Center"
+                                 ToolTip="Например, 200. Пусто — все статусы"
+                                 TextChanged="Filter_Changed"/>
+                    </StackPanel>
+
+                    <Border Grid.Column="1" BorderBrush="#CCC" BorderThickness="1" Margin="10,0,0,0">
+                        <StackPanel>
+                            <TextBlock Text="График нагрузки (запросов в минуту)" FontWeight="Bold"
+                                       Margin="4,2"/>
+                            <Canvas x:Name="ChartCanvas" Height="120" Background="White"/>
+                        </StackPanel>
+                    </Border>
+                </Grid>
+
+                <!-- Таблица логов -->
+                <DataGrid Grid.Row="2" x:Name="LogGrid" AutoGenerateColumns="False"
+                          IsReadOnly="True" CanUserAddRows="False" FontFamily="Consolas"
+                          GridLinesVisibility="Horizontal" HeadersVisibility="Column">
+                    <DataGrid.Columns>
+                        <DataGridTextColumn Header="Время" Binding="{Binding Time}" Width="70"/>
+                        <DataGridTextColumn Header="Направление" Binding="{Binding DirectionText}" Width="90"/>
+                        <DataGridTextColumn Header="Метод" Binding="{Binding Method}" Width="60"/>
+                        <DataGridTextColumn Header="URL" Binding="{Binding Url}" Width="*"/>
+                        <DataGridTextColumn Header="Статус" Binding="{Binding StatusCode}" Width="60"/>
+                        <DataGridTextColumn Header="Время, мс" Binding="{Binding DurationMs}" Width="80"/>
+                    </DataGrid.Columns>
+                </DataGrid>
+            </Grid>
+        </TabItem>
+
+    </TabControl>
+</Window>

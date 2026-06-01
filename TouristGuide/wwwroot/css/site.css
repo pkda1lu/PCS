@@ -1,0 +1,101 @@
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: "Segoe UI", Roboto, Arial, sans-serif;
+    color: #222;
+    background: #f4f6f8;
+    line-height: 1.5;
+}
+
+.container {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding: 0 16px;
+}
+
+.site-header {
+    background: #2a7ade;
+    color: #fff;
+    padding: 14px 0;
+    box-shadow: 0 2px 6px rgba(0,0,0,.15);
+}
+
+.brand {
+    color: #fff;
+    font-size: 22px;
+    font-weight: 700;
+    text-decoration: none;
+}
+
+main.container { padding-top: 24px; padding-bottom: 40px; min-height: 70vh; }
+
+.site-footer {
+    background: #1f2937;
+    color: #cbd5e1;
+    padding: 16px 0;
+    font-size: 14px;
+}
+
+h1 { margin-top: 0; }
+.muted { color: #6b7280; margin: 4px 0; }
+.empty { color: #6b7280; font-style: italic; }
+
+/* Поиск */
+.search-form { display: flex; gap: 8px; margin-bottom: 20px; flex-wrap: wrap; }
+.search-form input[type=text] {
+    flex: 1; min-width: 220px; padding: 10px 12px;
+    border: 1px solid #cbd5e1; border-radius: 6px; font-size: 15px;
+}
+.search-form button {
+    padding: 10px 20px; border: none; border-radius: 6px;
+    background: #2a7ade; color: #fff; font-size: 15px; cursor: pointer;
+}
+.search-form button:hover { background: #1f63b8; }
+.btn-reset {
+    padding: 10px 16px; border-radius: 6px; background: #e5e7eb;
+    color: #374151; text-decoration: none; align-self: center;
+}
+
+/* Карточки */
+.card-grid {
+    display: grid; gap: 18px;
+    grid-template-columns: repeat(auto-fill, minmax(260px, 1fr));
+}
+.card {
+    background: #fff; border-radius: 10px; overflow: hidden;
+    text-decoration: none; color: inherit;
+    box-shadow: 0 1px 4px rgba(0,0,0,.1); transition: transform .15s, box-shadow .15s;
+    display: flex; flex-direction: column;
+}
+.card:hover { transform: translateY(-3px); box-shadow: 0 6px 16px rgba(0,0,0,.15); }
+.card-photo { width: 100%; height: 170px; object-fit: cover; background: #e5e7eb; }
+.card-body { padding: 12px 14px; }
+.card-body h2 { margin: 0 0 6px; font-size: 18px; }
+
+/* Город — подробно */
+.city-header { display: flex; gap: 24px; flex-wrap: wrap; margin-bottom: 28px; }
+.city-photo {
+    width: 460px; max-width: 100%; height: 280px; object-fit: cover;
+    border-radius: 10px; background: #e5e7eb;
+}
+.city-info { flex: 1; min-width: 260px; }
+.city-title-row { display: flex; align-items: flex-start; gap: 16px; justify-content: space-between; }
+.coat-of-arms { width: 90px; height: auto; border-radius: 6px; }
+
+/* Достопримечательность — подробно */
+.attraction-detail { display: flex; gap: 24px; flex-wrap: wrap; }
+.attraction-photo {
+    width: 520px; max-width: 100%; height: 320px; object-fit: cover;
+    border-radius: 10px; background: #e5e7eb;
+}
+.attraction-info { flex: 1; min-width: 260px; }
+
+.info-table { border-collapse: collapse; margin: 14px 0; width: 100%; max-width: 420px; }
+.info-table th, .info-table td {
+    text-align: left; padding: 8px 12px; border-bottom: 1px solid #e5e7eb;
+}
+.info-table th { width: 45%; color: #374151; }
+
+.back-link { color: #2a7ade; text-decoration: none; }
+.back-link:hover { text-decoration: underline; }

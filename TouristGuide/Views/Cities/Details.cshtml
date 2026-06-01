@@ -1,0 +1,45 @@
+@model City
+@{
+    ViewData["Title"] = Model.Name;
+}
+
+<p><a class="back-link" asp-action="Index">← К списку городов</a></p>
+
+<div class="city-header">
+    <img src="@Model.PhotoUrl" alt="@Model.Name" class="city-photo" />
+    <div class="city-info">
+        <div class="city-title-row">
+            <h1>@Model.Name</h1>
+            @if (!string.IsNullOrEmpty(Model.CoatOfArmsUrl))
+            {
+                <img src="@Model.CoatOfArmsUrl" alt="Герб города @Model.Name" class="coat-of-arms" />
+            }
+        </div>
+        <p><strong>Регион:</strong> @Model.Region</p>
+        <p><strong>Население:</strong> @Model.Population.ToString("N0") чел.</p>
+        <h3>История</h3>
+        <p>@Model.History</p>
+    </div>
+</div>
+
+<h2>Достопримечательности</h2>
+
+@if (!Model.Attractions.Any())
+{
+    <p class="empty">Достопримечательности пока не добавлены.</p>
+}
+else
+{
+    <div class="card-grid">
+        @foreach (var a in Model.Attractions)
+        {
+            <a class="card" asp-controller="Attractions" asp-action="Details" asp-route-id="@a.Id">
+                <img src="@a.PhotoUrl" alt="@a.Name" class="card-photo" />
+                <div class="card-body">
+                    <h2>@a.Name</h2>
+                    <p class="muted">@a.ShortDescription</p>
+                </div>
+            </a>
+        }
+    </div>
+}

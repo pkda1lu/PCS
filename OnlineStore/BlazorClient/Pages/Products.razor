@@ -1,0 +1,159 @@
+@page "/"
+@inject ProductService ProductService
+
+<PageTitle>Товары</PageTitle>
+
+<div class="header-row">
+    <h1>Товары интернет-магазина</h1>
+    <button class="btn btn-primary" @onclick="ShowAddForm">+ Добавить товар</button>
+</div>
+
+@if (_products is null)
+{
+    <p>Загрузка...</p>
+}
+else if (_products.Count == 0)
+{
+    <p class="muted">Товаров пока нет. Добавьте первый.</p>
+}
+else
+{
+    <table class="table">
+        <thead>
+            <tr>
+                <th>#</th><th>Название</th><th>Категория</th><th>Цена</th><th>На складе</th><th></th>
+            </tr>
+        </thead>
+        <tbody>
+            @foreach (var p in _products)
+            {
+                <tr>
+                    <td>@p.Id</td>
+                    <td>
+                        <strong>@p.Name</strong>
+                        @if (!string.IsNullOrWhiteSpace(p.Description))
+                        {
+                            <div class="muted small">@p.Description</div>
+                        }
+                    </td>
+                    <td>@p.Category</td>
+                    <td>@p.Price.ToString("N2") ₽</td>
+                    <td>@p.Stock шт.</td>
+                    <td class="actions">
+                        <button class="btn btn-sm btn-secondary" @onclick="() => ShowEditForm(p)">Изменить</button>
+                        <button class="btn btn-sm btn-danger" @onclick="() => AskDelete(p)">Удалить</button>
+                    </td>
+                </tr>
+            }
+        </tbody>
+    </table>
+}
+
+@* ===== Форма добавления / изменения ===== *@
+@if (_showForm)
+{
+    <div class="modal-backdrop" @onclick="CloseForm"></div>
+    <div class="modal-card">
+        <h3>@(_editing.Id == 0 ? "Новый товар" : $"Изменение товара #{_editing.Id}")</h3>
+        <EditForm Model="_editing" OnValidSubmit="SaveAsync">
+            <DataAnnotationsValidator />
+            <div class="field">
+                <label>Название</label>
+                <InputText class="input" @bind-Value="_editing.Name" />
+                <ValidationMessage For="() => _editing.Name" />
+            </div>
+            <div class="field">
+                <label>Описание</label>
+                <InputTextArea class="input" @bind-Value="_editing.Description" />
+            </div>
+            <div class="field">
+                <label>Категория</label>
+                <InputText class="input" @bind-Value="_editing.Category" />
+            </div>
+            <div class="field-row">
+                <div class="field">
+                    <label>Цена, ₽</label>
+                    <InputNumber class="input" @bind-Value="_editing.Price" />
+                    <ValidationMessage For="() => _editing.Price" />
+                </div>
+                <div class="field">
+                    <label>Количество на складе</label>
+                    <InputNumber class="input" @bind-Value="_editing.Stock" />
+                    <ValidationMessage For="() => _editing.Stock" />
+                </div>
+            </div>
+            <div class="modal-actions">
+                <button type="button" class="btn btn-secondary" @onclick="CloseForm">Отмена</button>
+                <button type="submit" class="btn btn-primary">Сохранить</button>
+            </div>
+        </EditForm>
+    </div>
+}
+
+@* ===== Подтверждение удаления ===== *@
+@if (_deleteTarget is not null)
+{
+    <div class="modal-backdrop" @onclick="CancelDelete"></div>
+    <div class="modal-card">
+        <h3>Удаление товара</h3>
+        <p>Удалить товар <strong>«@_deleteTarget.Name»</strong>? Действие необратимо.</p>
+        <div class="modal-actions">
+            <button class="btn btn-secondary" @onclick="CancelDelete">Отмена</button>
+            <button class="btn btn-danger" @onclick="ConfirmDeleteAsync">Удалить</button>
+        </div>
+    </div>
+}
+
+@code {
+    private List<Product>? _products;
+    private bool _showForm;
+    private Product _editing = new();
+    private Product? _deleteTarget;
+
+    protected override async Task OnInitializedAsync() => await LoadAsync();
+
+    private async Task LoadAsync() => _products = await ProductService.GetAllAsync();
+
+    private void ShowAddForm()
+    {
+        _editing = new Product();
+        _showForm = true;
+    }
+
+    private void ShowEditForm(Product p)
+    {
+        // Копия, чтобы правки не применялись к таблице до сохранения.
+        _editing = new Product
+        {
+            Id = p.Id, Name = p.Name, Description = p.Description,
+            Price = p.Price, Stock = p.Stock, Category = p.Category
+        };
+        _showForm = true;
+    }
+
+    private void CloseForm() => _showForm = false;
+
+    private async Task SaveAsync()
+    {
+        if (_editing.Id == 0)
+            await ProductService.CreateAsync(_editing);
+        else
+            await ProductService.UpdateAsync(_editing);
+
+        _showForm = false;
+        await LoadAsync();
+    }
+
+    private void AskDelete(Product p) => _deleteTarget = p;
+    private void CancelDelete() => _deleteTarget = null;
+
+    private async Task ConfirmDeleteAsync()
+    {
+        if (_deleteTarget is not null)
+        {
+            await ProductService.DeleteAsync(_deleteTarget.Id);
+            _deleteTarget = null;
+            await LoadAsync();
+        }
+    }
+}

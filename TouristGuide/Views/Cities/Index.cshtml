@@ -1,0 +1,36 @@
+@model IEnumerable<City>
+@{
+    ViewData["Title"] = "Города";
+}
+
+<h1>Города</h1>
+
+<form asp-action="Index" method="get" class="search-form">
+    <input type="text" name="search" value="@ViewBag.Search" placeholder="Поиск по названию города..." />
+    <button type="submit">Найти</button>
+    @if (!string.IsNullOrEmpty(ViewBag.Search as string))
+    {
+        <a class="btn-reset" asp-action="Index">Сбросить</a>
+    }
+</form>
+
+@if (!Model.Any())
+{
+    <p class="empty">Города не найдены.</p>
+}
+else
+{
+    <div class="card-grid">
+        @foreach (var city in Model)
+        {
+            <a class="card" asp-controller="Cities" asp-action="Details" asp-route-id="@city.Id">
+                <img src="@city.PhotoUrl" alt="@city.Name" class="card-photo" />
+                <div class="card-body">
+                    <h2>@city.Name</h2>
+                    <p class="muted">@city.Region</p>
+                    <p class="muted">Население: @city.Population.ToString("N0") чел.</p>
+                </div>
+            </a>
+        }
+    </div>
+}
